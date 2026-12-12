@@ -1,0 +1,30 @@
+#!/bin/bash
+# Git hook post-merge: dijalankan otomatis setelah `git merge` / `git pull` berhasil.
+# Hanya bereaksi di branch main. Menjalankan: deploy dashboard, pipeline ulang, status.
+REPO="$(git rev-parse --show-toplevel)"
+BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+LOG="$REPO/logs/deploy.log"
+mkdir -p "$REPO/logs"
+
+if [ "$BRANCH" != "main" ]; then
+  echo "[hook] branch '$BRANCH' bukan main, deploy dilewati."
+  exit 0
+fi
+
+stamp() { echo "$(date '+%F %T') [HOOK] $1" >> "$LOG"; }
+GAGAL=0
+jalankan() {
+  stamp "mulai: $1"
+  if "$REPO/scripts/$1" >> "$LOG" 2>&1; then stamp "OK: $1"
+  else stamp "GAGAL: $1"; GAGAL=1; fi
+}
+
+stamp "post-merge di main, commit $(git rev-parse --short HEAD)"
+jalankan deploy_dashboard.sh
+jalankan run_pipeline.sh
+jalankan status_pipeline.sh
+jalankan generate_static.sh
+
+if [ "$GAGAL" -eq 0 ]; then echo "[hook] deploy OK (rincian: logs/deploy.log)"
+else echo "[hook] ada langkah GAGAL, cek logs/deploy.log"; fi
+exit 0

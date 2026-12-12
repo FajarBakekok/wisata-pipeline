@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jelajah Surabaya - Data Kunjungan Wisata</title>
+<meta name="description" content="Dashboard kunjungan wisatawan ke tempat wisata Surabaya.">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#utama">Lewati ke isi</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Jelajah Surabaya</p>
+    <h1 id="hero-judul">Memuat data kunjungan wisata...</h1>
+    <p class="lead">Berapa banyak orang berkunjung ke tempat wisata Surabaya, dari mana
+      mereka datang, dan ke mana mereka pergi. Data resmi pemerintah kota, diolah otomatis.</p>
+    <p class="istilah"><b>Wisnus</b> = wisatawan nusantara (dari dalam negeri).
+      <b>Wisman</b> = wisatawan mancanegara (dari luar negeri).</p>
+  </div>
+</header>
+
+<div class="filters" role="region" aria-label="Filter data">
+  <div class="wrap filters-in">
+    <label>Tahun <select id="f-tahun"><option value="all">Semua tahun</option></select></label>
+    <label>Kategori <select id="f-kategori"><option value="all">Semua kategori</option></select></label>
+    <button type="button" id="btn-reset" class="btn ghost">Atur ulang</button>
+    <span class="spacer"></span>
+    <span class="kecil">Data diperbarui: <b id="diperbarui">-</b></span>
+    <button type="button" id="btn-reload" class="btn">Muat ulang data</button>
+  </div>
+</div>
+
+<main id="utama" class="wrap">
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <p id="periode-info" class="periode" aria-live="polite"></p>
+
+  <section class="kpis" aria-label="Angka utama">
+    <article class="kpi"><h2>Total kunjungan</h2>
+      <p class="angka" id="kpi-total">-</p><p class="sub" id="kpi-total-sub"></p></article>
+    <article class="kpi nus"><h2>Wisatawan nusantara</h2>
+      <p class="angka" id="kpi-wisnus">-</p><p class="sub" id="kpi-wisnus-sub"></p></article>
+    <article class="kpi man"><h2>Wisatawan mancanegara</h2>
+      <p class="angka" id="kpi-wisman">-</p><p class="sub" id="kpi-wisman-sub"></p></article>
+    <article class="kpi"><h2>Destinasi tercatat</h2>
+      <p class="angka" id="kpi-dest">-</p><p class="sub">tempat wisata</p></article>
+  </section>
+
+  <section class="card" aria-labelledby="h-banding">
+    <h2 id="h-banding">Naik atau turun dibanding tahun lalu?</h2>
+    <div id="banding-isi"></div>
+  </section>
+
+  <section class="duo" aria-label="Tren bulanan">
+    <article class="card"><h2>Wisatawan nusantara per bulan</h2>
+      <div id="chart-wisnus"></div></article>
+    <article class="card"><h2>Wisatawan mancanegara per bulan</h2>
+      <div id="chart-wisman"></div></article>
+  </section>
+  <p class="catatan"><b>Catatan baca:</b> kedua grafik memakai skala sendiri. Jumlah wisman
+    jauh lebih kecil daripada wisnus, dan itu memang karakter data, bukan kesalahan.
+    <span id="tren-catatan"></span></p>
+
+  <section class="duo" aria-label="Kategori dan destinasi">
+    <article class="card"><h2>Kunjungan menurut kategori</h2>
+      <div id="bar-kategori"></div>
+      <p class="kecil muted">Kategori adalah pengelompokan sederhana oleh tim, bukan
+        klasifikasi resmi penerbit data.</p></article>
+    <article class="card"><h2>5 destinasi terpopuler</h2>
+      <div id="bar-top"></div>
+      <details class="lipat"><summary>Lihat semua destinasi</summary>
+        <div class="scroll" id="tabel-semua"></div></details></article>
+  </section>
+
+  <h2 class="bagian">Kondisi data dan sistem</h2>
+  <section class="tiga" aria-label="Kualitas data dan pipeline">
+    <article class="card"><h3>Hasil pembersihan data</h3>
+      <div id="qc-isi"></div><p id="konsistensi" class="kecil"></p></article>
+    <article class="card"><h3>Status pipeline</h3><div id="pipeline-status"></div></article>
+    <article class="card"><h3>Aktivitas web server</h3>
+      <div id="weblog-status"></div>
+      <h4>Halaman paling sering dibuka</h4><div id="weblog-path"></div>
+      <p class="kecil muted">Termasuk akses ke dashboard ini sendiri.</p></article>
+  </section>
+
+  <section class="card transparansi" aria-labelledby="h-transparan">
+    <h2 id="h-transparan">Transparansi data: baca ini sebelum menyimpulkan</h2>
+    <ul>
+      <li><b>Data 2026 belum satu tahun penuh.</b> Bandingkan bulan yang sama, bukan total
+        tahunan.</li>
+      <li><b>Nilai nol</b> (<span id="tr-nol">-</span> baris) bisa berarti tempat wisata tutup
+        atau data belum diisi. Ini penanda untuk dicek, bukan vonis salah.</li>
+      <li><b>Angka persis sama dengan bulan sebelumnya</b> (<span id="tr-sama">-</span> baris)
+        bisa karena salin-tempel di sumber atau kebetulan. Perlu dikonfirmasi ke penerbit
+        data.</li>
+      <li><b>Wisman jauh lebih kecil daripada wisnus</b> adalah karakter asli data.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-unduh">
+    <h2 id="h-unduh">Unduh data bersih</h2>
+    <ul class="unduh">
+      <li><a href="../data/wisata_clean.csv" download>wisata_clean.csv</a> data lengkap</li>
+      <li><a href="../data/ringkasan_wisata.csv" download>ringkasan_wisata.csv</a></li>
+      <li><a href="../data/per_tahun.csv" download>per_tahun.csv</a></li>
+      <li><a href="../data/per_bulan.csv" download>per_bulan.csv</a></li>
+      <li><a href="../data/per_kategori.csv" download>per_kategori.csv</a></li>
+      <li><a href="../data/per_destinasi.csv" download>per_destinasi.csv</a></li>
+      <li><a href="../data/top5_destinasi.csv" download>top5_destinasi.csv</a></li>
+      <li><a href="../data/qc_report.csv" download>qc_report.csv</a> laporan kualitas</li>
+    </ul>
+    <p class="kecil">Versi ringkas tanpa JavaScript:
+      <a href="ringkas.html">ringkas.html</a></p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>Sumber data:</b> Satu Data Surabaya (Pemerintah Kota Surabaya, Dinas Kebudayaan,
+      Kepemudaan dan Olah Raga serta Pariwisata).
+      <a href="https://ckan.surabaya.go.id/ro/dataset/banyaknya-kunjungan-wisatawan-nusantara-dan-wisatawan-mancanegara-menurut-tempat-wisata-tahun-2025">Halaman dataset</a>.
+      Lisensi tercatat "No License Provided".</p>
+    <p class="kecil">Diolah dengan pipeline Bash/Linux (Mini Project Workshop Sistem
+      Operasi dan Jaringan). Data diperbarui berkala, bukan real-time.</p>
+  </div>
+</footer>
+</body>
+</html>
